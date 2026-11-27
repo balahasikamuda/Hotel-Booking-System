@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hotel Booking System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+
+<h1 class="text-center mb-4">Hotel Booking System</h1>
+
+<button class="btn btn-primary mb-3" onclick="loadHotels()">
+Load Hotels
+</button>
+
+<div id="hotels"></div>
+
+<hr>
+
+<h3>Book Hotel</h3>
+
+<input type="text" id="name" class="form-control mb-2" placeholder="Customer Name">
+
+<input type="number" id="hotelId" class="form-control mb-2" placeholder="Hotel ID">
+
+<input type="number" id="rooms" class="form-control mb-2" placeholder="Rooms Required">
+
+<button class="btn btn-success" onclick="bookHotel()">
+Book Now
+</button>
+
+<script>
+
+function loadHotels(){
+
+fetch("http://localhost:3000/hotels")
+.then(res => res.json())
+.then(data => {
+
+let html = `
+<table class="table table-bordered">
+<tr>
+<th>ID</th>
+<th>Hotel</th>
+<th>Location</th>
+<th>Rooms</th>
+<th>Price</th>
+</tr>`;
+
+data.forEach(hotel => {
+
+html += `
+<tr>
+<td>${hotel.id}</td>
+<td>${hotel.hotel_name}</td>
+<td>${hotel.location}</td>
+<td>${hotel.available_rooms}</td>
+<td>${hotel.price_per_night}</td>
+</tr>`;
+});
+
+html += "</table>";
+
+document.getElementById("hotels").innerHTML = html;
+
+});
+}
+
+function bookHotel(){
+
+const bookingData = {
+customer_name: document.getElementById("name").value,
+hotel_id: document.getElementById("hotelId").value,
+rooms_booked: document.getElementById("rooms").value
+};
+
+fetch("http://localhost:3000/book",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(bookingData)
+})
+.then(res=>res.text())
+.then(msg=>{
+alert(msg);
+loadHotels();
+});
+
+}
+
+</script>
+
+</body>
+</html>
